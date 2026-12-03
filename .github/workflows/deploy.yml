@@ -4,9 +4,15 @@ on:
     branches: [main]
     paths:
       - 'FRK04-Trainer-v6.zip'
+      - 'src/**'
+      - 'index.html'
+      - 'package.json'
+      - 'vite.config.js'
+      - 'README.md'
+      - '.github/workflows/deploy.yml'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 concurrency:
@@ -17,21 +23,35 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Unpack project
+      - name: Extract source files from legacy archive (one-time migration)
         run: |
-          unzip -q FRK04-Trainer-v6.zip -d unpacked
-          test -f unpacked/frk04-trainer/package.json
-      - name: Install and build
-        working-directory: unpacked/frk04-trainer
+          if [ ! -f package.json ]; then
+            unzip -q FRK04-Trainer-v6.zip -d unpacked
+            cp unpacked/frk04-trainer/package.json ./package.json
+            cp unpacked/frk04-trainer/index.html ./index.html
+            cp unpacked/frk04-trainer/vite.config.js ./vite.config.js
+            cp unpacked/frk04-trainer/README.md ./README.md
+            mkdir -p src
+            cp unpacked/frk04-trainer/src/main.jsx ./src/main.jsx
+            cp unpacked/frk04-trainer/src/style.css ./src/style.css
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package.json index.html vite.config.js README.md src/main.jsx src/style.css
+            git commit -m "Migrate FRK.04 Trainer from ZIP to source files"
+            git push origin HEAD:main
+          fi
+      - name: Install dependencies and build
         run: |
           npm install
           npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: unpacked/frk04-trainer/dist
+          path: dist
   deploy:
     environment:
       name: github-pages
