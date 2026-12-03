@@ -44,3 +44,8 @@ npm run build
 ## Important
 
 Contraindications, exposure times, device parameters, and product compatibility must be checked against the actual exam scenario and the specific manufacturer's instructions. This is an independent learning project, not an official CKE product.
+
+
+## Source layout
+
+The application source is maintained as editable files in `src/` (`main.jsx`, `style.css`) with Vite configuration at the repository root. The legacy ZIP is retained only as a migration backup.
